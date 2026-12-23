@@ -163,5 +163,48 @@ class EndpointTests(FlowTests):
         cio.update_attributes.assert_not_called()  # failures are not written to cio
 
 
+class PreviewTests(FlowTests):
+    def setUp(self):
+        super().setUp()
+        import base64
+        import main
+        self.client = main.app.test_client()
+        p = mock.patch.object(settings, "PREVIEW_PASSWORD", "team-pw")
+        p.start()
+        self.addCleanup(p.stop)
+        self.auth = {"Authorization": "Basic " + base64.b64encode(b"any:team-pw").decode()}
+
+    def test_password_required(self):
+        r = self.client.get("/preview")
+        self.assertEqual(r.status_code, 401)
+        self.assertIn("Basic", r.headers["WWW-Authenticate"])
+
+    def test_disabled_without_password(self):
+        with mock.patch.object(settings, "PREVIEW_PASSWORD", None):
+            self.assertEqual(self.client.get("/preview", headers=self.auth).status_code, 404)
+
+    def test_form_lists_fields(self):
+        r = self.client.get("/preview?template_key=topbrain300", headers=self.auth)
+        self.assertEqual(r.status_code, 200)
+        for name in FIELDS:
+            self.assertIn(f'name="f:{name}"', r.text)
+        self.assertIn("first_name", r.text)  # shows the mapped cio attribute
+
+    def test_render_pdf_without_saving(self):
+        form = {"template_key": "topbrain300", **{f"f:{k}": v for k, v in FIELDS.items()}}
+        r = self.client.post("/preview", data=form, headers=self.auth)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.mimetype, "application/pdf")
+        self.assertIn("Tan Wei Ling", PdfReader(io.BytesIO(r.data)).pages[0].extract_text())
+        drive.upsert_pdf.assert_not_called()
+        cio.update_attributes.assert_not_called()
+
+    def test_render_error_page(self):
+        self.meta["name"] = "wrong.pdf"
+        r = self.client.post("/preview", data={"template_key": "topbrain300"}, headers=self.auth)
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("expected", r.text)
+
+
 if __name__ == "__main__":
     unittest.main()

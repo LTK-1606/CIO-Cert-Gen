@@ -2,16 +2,18 @@
 
 POST /enqueue   called by cio's webhook action; queues the job and answers 202 at once.
 POST /generate  called by Cloud Tasks, one job per call, at the queue's throttled rate.
+GET  /preview   password-protected page for the team to preview templates (app/preview.py).
 GET  /          health check.
 """
 import hmac
 
 from flask import Flask, jsonify, request
 
-from app import log, settings, tasks, worker
+from app import log, preview, settings, tasks, worker
 from app.errors import PermanentError
 
 app = Flask(__name__)
+app.register_blueprint(preview.bp)
 
 
 def _webhook_authorised():

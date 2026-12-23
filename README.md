@@ -26,17 +26,20 @@ cio webhook ──POST /enqueue──▶ Cloud Run ──▶ Cloud Tasks queue (
 - **Failures:** bad data or template problems fail at once; Drive or cio hiccups retry with backoff
   (10 attempts). Failures are not written to cio: the person simply gets no ID. Find them in the
   Cloud Run logs (`cert failed`).
+- **Preview page** (`/preview`, team password) renders any template with sample values using the
+  real generator, without saving anything or touching cio.
 
 | Doc | For |
 |---|---|
 | [docs/DEPLOY.md](docs/DEPLOY.md) | One-time Google Cloud + cio setup, local testing |
-| [docs/TEAM-GUIDE.md](docs/TEAM-GUIDE.md) | Adding and replacing templates, editing the config |
+| [docs/TEAM-GUIDE.md](docs/TEAM-GUIDE.md) | Adding, previewing and replacing templates, editing the config |
 
 ## Code
 
 | Path | What |
 |---|---|
 | `main.py` | `/enqueue` (cio webhook) and `/generate` (Cloud Tasks) |
+| `app/preview.py` | `/preview`: password-protected page to preview a template with sample values |
 | `app/worker.py` | One job: config → template → fill → Drive → cio |
 | `app/fill.py` | Fill form fields with the bundled font, shrink to fit, flatten |
 | `app/templates.py` | Template fetch + version-checked cache + file-name check |

@@ -39,6 +39,9 @@ CIO_API_KEY = _env("CIO_API_KEY")
 CIO_REGION = _env("CIO_REGION", "us")  # "us" or "eu"
 CIO_DRY_RUN = _bool("CIO_DRY_RUN", False)  # log instead of calling cio
 
+# --- Preview page ---------------------------------------------------------
+PREVIEW_PASSWORD = _env("PREVIEW_PASSWORD")  # unset = /preview disabled
+
 # --- Fonts ----------------------------------------------------------------
 FONT_PATH = _env("FONT_PATH", str(ROOT / "fonts" / "CharisSIL-Bold.ttf"))
 # Optional TrueType (.ttf, glyf outlines) font used when a value has characters the

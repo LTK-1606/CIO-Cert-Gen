@@ -35,11 +35,18 @@ Properties → Appearance (font size, colour) and Options (alignment).
 **Without Acrobat:** ask a developer to run `scripts/add_fields.py`. It adds fields from a small list
 of names and positions. See `samples/topbrain300.fields.json`.
 
-**Check it before uploading.** This fills the template with sample values and saves a test PDF:
+**Preview it before using it.** Filling the form yourself in Acrobat or Chrome is misleading:
+it uses the viewer's font, and long names don't shrink the way the generator shrinks them.
+Use the preview page instead. It runs the real generator:
 
-```powershell
-python scripts/local_test.py my-template.pdf test.pdf name="Tan Wei Ling" level="Primary 4" school="Rosyth School" year_term="Term 4, 2026."
-```
+1. Upload the draft PDF to the shared drive (`_Templates/` is fine) and copy its link.
+2. Open `https://<generator URL>/preview` and enter the team password (any user name).
+3. Pick a template from the config Sheet, **or** paste the draft's Drive link, then click **Load template**.
+4. Click **Typical values** or **Longest values** (or type your own), then **Preview PDF**.
+   The certificate opens in a new tab.
+
+Nothing is saved to Drive and nothing is sent to cio. The page also warns if the config Sheet maps
+a field the PDF doesn't have. If the preview fails, real certificates would fail with the same error.
 
 ## 2. Add a new template
 

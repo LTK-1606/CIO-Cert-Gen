@@ -89,8 +89,14 @@ $WEBHOOK_SECRET | gcloud secrets create webhook-secret --data-file=-
 ```powershell
 "PASTE_TRACK_API_KEY" | gcloud secrets create cio-api-key --data-file=-
 ```
+
+The team uses this password to open the template preview page (`/preview`):
+
 ```powershell
-foreach ($s in "webhook-secret","cio-site-id","cio-api-key") { gcloud secrets add-iam-policy-binding $s --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor }
+"CHOOSE_A_TEAM_PASSWORD" | gcloud secrets create preview-password --data-file=-
+```
+```powershell
+foreach ($s in "webhook-secret","cio-site-id","cio-api-key","preview-password") { gcloud secrets add-iam-policy-binding $s --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor }
 ```
 
 ## 6. Deploy
@@ -100,7 +106,7 @@ and two jobs can never race to create the same folder. One instance easily handl
 5/s rate and cio's webhook bursts.
 
 ```powershell
-gcloud run deploy cert-gen --source . --region $REGION --service-account $SA --allow-unauthenticated --max-instances 1 --concurrency 40 --cpu 2 --memory 1Gi --timeout 300 --set-env-vars "CONFIG_SHEET_ID=PASTE_SHEET_ID,TASKS_LOCATION=$REGION,TASKS_QUEUE=cert-gen,TASKS_SA_EMAIL=$SA,CIO_REGION=us" --set-secrets "WEBHOOK_SECRET=webhook-secret:latest,CIO_SITE_ID=cio-site-id:latest,CIO_API_KEY=cio-api-key:latest"
+gcloud run deploy cert-gen --source . --region $REGION --service-account $SA --allow-unauthenticated --max-instances 1 --concurrency 40 --cpu 2 --memory 1Gi --timeout 300 --set-env-vars "CONFIG_SHEET_ID=PASTE_SHEET_ID,TASKS_LOCATION=$REGION,TASKS_QUEUE=cert-gen,TASKS_SA_EMAIL=$SA,CIO_REGION=us" --set-secrets "WEBHOOK_SECRET=webhook-secret:latest,CIO_SITE_ID=cio-site-id:latest,CIO_API_KEY=cio-api-key:latest,PREVIEW_PASSWORD=preview-password:latest"
 ```
 
 Then tell the service its own URL. The queue calls it there, and it checks calls are addressed to it.
