@@ -32,8 +32,8 @@ The field itself sets how the text looks:
 **With Acrobat Pro:** Tools → Prepare Form → Add text field. Draw the box, name it, then set
 Properties → Appearance (font size, colour) and Options (alignment).
 
-**Without Acrobat:** ask a developer to run `scripts/add_fields.py`. It adds fields from a small list
-of names and positions. See `samples/topbrain300.fields.json`.
+**Free Alternative:** [`https://www.pdfescape.com/online-pdf-editor/`] 1st Tab → Form Field. Add boxes, 
+resize them accordingly. Then set Properties (settings icon in top left) to adjust form field properties (alignment).
 
 **Preview it before using it.** Filling the form yourself in Acrobat or Chrome is misleading:
 it uses the viewer's font, and long names don't shrink the way the generator shrinks them.
