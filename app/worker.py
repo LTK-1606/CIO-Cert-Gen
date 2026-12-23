@@ -39,11 +39,6 @@ def render_pattern(pattern, context):
     return re.sub(r"\{([^{}]+)\}", sub, pattern)
 
 
-def _status_attr(cfg_or_key):
-    prefix = cfg_or_key["output_attribute"] if isinstance(cfg_or_key, dict) else f"{cfg_or_key}_cert"
-    return f"{prefix}_status", f"{prefix}_url"
-
-
 def process(job):
     cfg = config_store.get_template(job["template_key"])
     template = templates.get(cfg)
@@ -72,21 +67,9 @@ def process(job):
     if settings.SET_PUBLIC_LINK:
         drive.make_public(file["id"])
 
-    status_attr, url_attr = _status_attr(cfg)
-    cio.update_attributes(job["id"], {url_attr: file["webViewLink"], status_attr: "done"})
+    # Only the Drive file ID goes to cio; the link is https://drive.google.com/file/d/<id>/view
+    cio.update_attributes(job["id"], {cfg["output_attribute"]: file["id"]})
     log.info("cert generated", person_id=job["id"], template_key=job["template_key"], file_id=file["id"],
              file_name=file_name, template_version=template.version)
     return file
 
-
-def mark_failed(job, reason):
-    """Best effort: tell cio the cert failed, so the campaign can branch on it."""
-    try:
-        try:
-            cfg = config_store.get_template(job["template_key"])
-        except Exception:
-            cfg = job["template_key"]
-        status_attr, _ = _status_attr(cfg)
-        cio.update_attributes(job["id"], {status_attr: f"failed: {reason}"[:250]})
-    except Exception as e:
-        log.error("could not write failed status to cio", person_id=job.get("id"), error=str(e))

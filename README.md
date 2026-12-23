@@ -10,7 +10,7 @@ cio webhook ──POST /enqueue──▶ Cloud Run ──▶ Cloud Tasks queue (
                                    │
           config Sheet + template PDF (Drive) ──▶ fill form fields ──▶ upload to Certs/… (Drive)
                                                                         │
-                                       cio Track API ◀── <prefix>_url, <prefix>_status
+                                       cio Track API ◀── <template>_cert_id (Drive file ID)
 ```
 
 - **Templates** are PDFs in the shared drive with named form fields (e.g. `name`, `level`, `school`,
@@ -21,8 +21,11 @@ cio webhook ──POST /enqueue──▶ Cloud Run ──▶ Cloud Tasks queue (
   used from the very next cert. Each cert records the template version it was made from.
 - **Re-issue** for the same person + template + folder (e.g. same term) overwrites the same file,
   so the link doesn't change.
+- **cio write-back** is one attribute, the cert's Drive file ID (e.g. `topbrain300_cert_id`).
+  Link = `https://drive.google.com/file/d/<id>/view`.
 - **Failures:** bad data or template problems fail at once; Drive or cio hiccups retry with backoff
-  (10 attempts). Either way cio gets `<prefix>_status = failed: <reason>`.
+  (10 attempts). Failures are not written to cio: the person simply gets no ID. Find them in the
+  Cloud Run logs (`cert failed`).
 
 | Doc | For |
 |---|---|

@@ -140,8 +140,10 @@ The keys inside `attributes` are what the config Sheet's `attribute` column refe
 The service answers `202` straight away; the cert follows within seconds, or hours for a large
 batch. Then:
 
-- **Wait until** `topbrain300_cert_status` exists.
-- **Branch:** `done` → send the cert email using `{{customer.topbrain300_cert_url}}`; otherwise alert.
+- **Wait until** `topbrain300_cert_id` exists, with a time limit (e.g. 1 day for big batches).
+- **Then** send the cert email, with the link
+  `https://drive.google.com/file/d/{{customer.topbrain300_cert_id}}/view`.
+  People who time out are the ones whose cert failed; failures are not written to cio, so check the logs.
 
 ⚠️ A name containing a double quote (`"`) would break this JSON. Test with such a name, and
 JSON-escape the values with Liquid if your workspace supports it.
@@ -149,7 +151,7 @@ JSON-escape the values with Liquid if your workspace supports it.
 ## 8. Test
 
 1. Trigger the campaign for one test person.
-2. Check that a cert appears in `Certs/topbrain300/<term>/` and that the person gets `…_url` and `…_status = done`.
+2. Check that a cert appears in `Certs/topbrain300/<term>/` and that the person gets `topbrain300_cert_id`.
 3. Then trigger about 500 people and check the speed and the logs.
 
 Logs: Cloud Console → Cloud Run → cert-gen → Logs. Search for `cert failed` or a person's ID.
@@ -194,7 +196,7 @@ Install the Python packages first with `python -m pip install -r requirements.tx
 
 ## Chinese names (fallback font)
 
-Charis SIL has no Chinese characters, so those names currently fail with a clear status.
+Charis SIL has no Chinese characters, so those names currently fail (logged as `no installed font supports these characters`).
 To support them, put a TrueType Chinese font at `fonts/fallback.ttf` and redeploy. It must be a
 `.ttf` with TrueType outlines; most `.otf` files won't load. The generator uses it automatically
 for any value the main font can't draw. Tamil needs text shaping, which this PDF library doesn't

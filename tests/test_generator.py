@@ -21,7 +21,7 @@ TEMPLATE = (ROOT / "samples" / "topbrain300-fields.pdf").read_bytes()
 FIELDS = {"name": "Tan Wei Ling", "level": "Primary 4", "school": "Rosyth School", "year_term": "Term 4 2026"}
 CONFIG = {
     "templates": [{"template_key": "topbrain300", "template_link": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
-                   "template_filename": "topbrain300.pdf", "output_attribute": "topbrain300_cert"}],
+                   "template_filename": "topbrain300.pdf", "output_attribute": "topbrain300_cert_id"}],
     "fields": [
         {"template_key": "topbrain300", "form_field": "name", "attribute": "first_name", "required": "TRUE"},
         {"template_key": "topbrain300", "form_field": "level", "attribute": "level", "required": ""},
@@ -98,7 +98,11 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(name, "Term 4 2026-12345-Tan Wei Ling.pdf")
         self.assertEqual(props["templateVersion"], "v1")
         cio.update_attributes.assert_called_once_with(
-            "12345", {"topbrain300_cert_url": "https://drive/F1", "topbrain300_cert_status": "done"})
+            "12345", {"topbrain300_cert_id": "F1"})
+
+    def test_output_attribute_default(self):
+        cfg = config_store.build_config([{"template_key": "tb500"}], [])
+        self.assertEqual(cfg["tb500"]["output_attribute"], "tb500_cert_id")
 
     def test_template_cache_follows_version(self):
         job = worker.validate_job(JOB)
@@ -149,15 +153,14 @@ class EndpointTests(FlowTests):
         r = self.client.post("/generate", json=JOB, headers={"X-CloudTasks-TaskRetryCount": "0"})
         self.assertEqual(r.status_code, 500)  # Cloud Tasks will retry
         r = self.client.post("/generate", json=JOB, headers={"X-CloudTasks-TaskRetryCount": "2"})
-        self.assertEqual(r.status_code, 200)  # final attempt: stop and report
-        last = cio.update_attributes.call_args.args[1]
-        self.assertTrue(last["topbrain300_cert_status"].startswith("failed: gave up"))
+        self.assertEqual(r.status_code, 200)  # final attempt: stop, logged only
+        cio.update_attributes.assert_not_called()
 
     def test_generate_permanent_failure_not_retried(self):
         self.meta["trashed"] = True
         r = self.client.post("/generate", json=JOB)
-        self.assertEqual(r.status_code, 200)
-        self.assertIn("failed", cio.update_attributes.call_args.args[1]["topbrain300_cert_status"])
+        self.assertEqual(r.status_code, 200)  # not retried
+        cio.update_attributes.assert_not_called()  # failures are not written to cio
 
 
 if __name__ == "__main__":

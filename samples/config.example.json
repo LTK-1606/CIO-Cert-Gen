@@ -6,7 +6,7 @@
       "template_filename": "topbrain300.pdf",
       "filename_pattern": "{year_term}-{id}-{name}",
       "folder_pattern": "{template_key}/{year_term}",
-      "output_attribute": "topbrain300_cert"
+      "output_attribute": "topbrain300_cert_id"
     }
   ],
   "fields": [

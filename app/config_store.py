@@ -50,7 +50,7 @@ def build_config(template_rows, field_rows):
             "template_filename": row.get("template_filename", ""),
             "filename_pattern": row.get("filename_pattern") or DEFAULTS["filename_pattern"],
             "folder_pattern": row.get("folder_pattern") or DEFAULTS["folder_pattern"],
-            "output_attribute": row.get("output_attribute") or f"{key}_cert",
+            "output_attribute": row.get("output_attribute") or f"{key}_cert_id",
             "fields": [],
         }
     for row in field_rows:

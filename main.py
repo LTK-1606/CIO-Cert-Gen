@@ -39,7 +39,6 @@ def enqueue():
         try:
             file = worker.process(job)
         except PermanentError as e:
-            worker.mark_failed(job, str(e))
             return jsonify(error=str(e)), 422
         return jsonify(status="done", file_id=file["id"], url=file["webViewLink"]), 200
 
@@ -63,12 +62,10 @@ def generate():
         return jsonify(status="done", file_id=file["id"]), 200
     except PermanentError as e:
         log.error("cert failed permanently", person_id=job["id"], template_key=job["template_key"], error=str(e))
-        worker.mark_failed(job, str(e))
         return jsonify(status="failed", error=str(e)), 200
     except Exception as e:
         if attempt >= settings.MAX_ATTEMPTS:
             log.error("cert failed after final attempt", person_id=job["id"], attempt=attempt, error=repr(e))
-            worker.mark_failed(job, f"gave up after {attempt} attempts: {e}")
             return jsonify(status="failed", error=str(e)), 200
         log.warning("cert attempt failed, will retry", person_id=job["id"], attempt=attempt, error=repr(e))
         return jsonify(status="retry", error=str(e)), 500  # non-2xx: Cloud Tasks retries with backoff

@@ -53,7 +53,7 @@ python scripts/local_test.py my-template.pdf test.pdf name="Tan Wei Ling" level=
 | `template_filename` | The PDF's exact file name. A safety check: the generator refuses a link that points to a different file | `topbrain500.pdf` |
 | `filename_pattern` | Name for each cert. Blank = `{year_term}-{id}-{name}` | |
 | `folder_pattern` | Sub-folders under `Certs/`. Blank = `{template_key}/{year_term}` | |
-| `output_attribute` | Prefix of the cio attributes written back. Blank = `<template_key>_cert` | `topbrain500_cert` |
+| `output_attribute` | The cio attribute that receives the cert's Drive file ID. Blank = `<template_key>_cert_id` | `topbrain500_cert_id` |
 
    Patterns can use `{id}`, `{template_key}`, any form field name, or any attribute name from the webhook.
 
@@ -67,7 +67,7 @@ python scripts/local_test.py my-template.pdf test.pdf name="Tan Wei Ling" level=
 | topbrain500 | year_term | term | TRUE |
 
    - `attribute` is the key in the webhook's `attributes` (see DEPLOY.md, step 7).
-   - If a `required` field is empty, the cert is not made, and cio gets `…_status = failed: …`.
+   - If a `required` field is empty, the cert is not made, and the person gets no cert ID.
 
 4. In cio, set up the webhook for the new campaign with `"template_key": "topbrain500"`.
 
@@ -86,17 +86,20 @@ In Drive, right-click the template → **File information → Manage versions �
 
 ## 4. What cio receives
 
-For `output_attribute` = `topbrain300_cert`:
+One attribute: the cert's Drive file ID, e.g. `topbrain300_cert_id` = `174nKZFJ8txTINvZEZ5Pwr2H0s5MuZ26_`.
 
-- `topbrain300_cert_url` is the Drive link to the cert.
-- `topbrain300_cert_status` is `done`, or `failed: <reason>`.
+In emails, build the link from it:
+`https://drive.google.com/file/d/{{customer.topbrain300_cert_id}}/view`
 
-In the campaign, *wait until* `topbrain300_cert_status` exists, then branch on `done` before sending
-the email.
+In the campaign, *wait until* `topbrain300_cert_id` exists (with a time limit, e.g. 1 day for big
+batches) before sending the email. Failures are not written to cio, so people still waiting
+when the limit runs out are the ones whose cert failed.
 
 ## 5. Common failure reasons
 
-| Status says | Fix |
+Failures appear in the Cloud Run logs (search `cert failed` or the person's ID), not in cio.
+
+| Log error says | Fix |
 |---|---|
 | `unknown template_key` | Add the template's row to the config Sheet, or fix the key in cio |
 | `template link points to 'X', expected 'Y'` | Fix `template_link` or `template_filename` in the Sheet |
