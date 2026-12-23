@@ -40,7 +40,7 @@ it uses the viewer's font, and long names don't shrink the way the generator shr
 Use the preview page instead. It runs the real generator:
 
 1. Upload the draft PDF to the shared drive (`_Templates/` is fine) and copy its link.
-2. Open `https://<generator URL>/preview` and enter the team password (any user name).
+2. Open `https://cert-gen-qj4jzijava-as.a.run.app/preview` and enter the team password (leave user name blank).
 3. Pick a template from the config Sheet, **or** paste the draft's Drive link, then click **Load template**.
 4. Click **Typical values** or **Longest values** (or type your own), then **Preview PDF**.
    The certificate opens in a new tab.

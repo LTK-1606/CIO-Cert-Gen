@@ -163,20 +163,6 @@ JSON-escape the values with Liquid if your workspace supports it.
 Logs: Cloud Console → Cloud Run → cert-gen → Logs. Search for `cert failed` or a person's ID.
 Queue backlog: Cloud Console → Cloud Tasks → cert-gen.
 
-## 9. Delete the old key
-
-Once step 8 works, delete the JSON key that was created earlier. Its ID starts with `41cb861e`.
-
-```powershell
-gcloud iam service-accounts keys list --iam-account $SA
-```
-```powershell
-gcloud iam service-accounts keys delete 41cb861ecffeb29efe49a90d60bc1bd8340c46c8 --iam-account $SA
-```
-
-Then delete `service_account.json` from `Desktop\E-Cert-Generator`. Your old Python app in that
-folder uses this key and will stop working.
-
 ## Local testing (optional, no key file)
 
 Sign in as yourself and act as the service account. You need the **Service Account Token Creator**
