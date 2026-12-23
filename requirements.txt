@@ -1,0 +1,7 @@
+Flask>=3.0,<4
+gunicorn>=22,<24
+google-auth>=2.30,<3
+google-api-python-client>=2.130,<3
+requests>=2.32,<3
+pypdf>=6.0,<7
+reportlab>=4.2,<6

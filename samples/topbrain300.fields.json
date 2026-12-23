@@ -1,0 +1,6 @@
+[
+  {"name": "name",      "rect": [60, 332, 536, 374], "align": "center", "max_size": 30, "color": "#a76000"},
+  {"name": "level",     "rect": [60, 378, 536, 400], "align": "center", "max_size": 15, "color": "#000000"},
+  {"name": "school",    "rect": [60, 402, 536, 426], "align": "center", "max_size": 15, "color": "#000000"},
+  {"name": "year_term", "rect": [331, 481, 525, 498], "align": "left",   "max_size": 12, "color": "#000000"}
+]

@@ -1,0 +1,18 @@
+{
+  "templates": [
+    {
+      "template_key": "topbrain300",
+      "template_link": "https://drive.google.com/file/d/PASTE_TEMPLATE_FILE_ID/view",
+      "template_filename": "topbrain300.pdf",
+      "filename_pattern": "{year_term}-{id}-{name}",
+      "folder_pattern": "{template_key}/{year_term}",
+      "output_attribute": "topbrain300_cert"
+    }
+  ],
+  "fields": [
+    {"template_key": "topbrain300", "form_field": "name",      "attribute": "name",      "required": "TRUE"},
+    {"template_key": "topbrain300", "form_field": "level",     "attribute": "level",     "required": "FALSE"},
+    {"template_key": "topbrain300", "form_field": "school",    "attribute": "school",    "required": "FALSE"},
+    {"template_key": "topbrain300", "form_field": "year_term", "attribute": "year_term", "required": "TRUE"}
+  ]
+}

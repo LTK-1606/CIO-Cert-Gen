@@ -1,0 +1,10 @@
+.git
+.env
+service_account*.json
+*credentials*.json
+samples
+scripts
+tests
+docs
+__pycache__
+.pytest_cache
